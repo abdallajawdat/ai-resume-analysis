@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ink text-white font-body bg-glow-radial;
+}
+
+::selection {
+  background: #F4B860;
+  color: #0E1116;
+}
+
+/* Subtle focus ring for accessibility, used instead of default browser outline */
+:focus-visible {
+  outline: 2px solid #F4B860;
+  outline-offset: 2px;
+}
+
+.score-ring {
+  transition: stroke-dashoffset 0.8s ease;
+}
