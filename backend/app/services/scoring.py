@@ -50,10 +50,10 @@ def _tfidf_similarity(resume_text: str, jd_text: str) -> float:
 
 
 def _openai_embedding_similarity(resume_text: str, jd_text: str) -> float | None:
-    """Returns cosine similarity using OpenAI embeddings, or None on failure."""
-    from app.core.config import settings
-    if not settings.OPENAI_API_KEY:
-        return None
+    """Embeddings via Gemini API — returns None to fall back to TF-IDF (Gemini
+    embedding API requires a separate setup, so we keep TF-IDF as the default
+    similarity method and let Gemini handle the prose generation only)."""
+    return None
     try:
         from openai import OpenAI
         import numpy as np

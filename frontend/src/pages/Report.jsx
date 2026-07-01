@@ -33,7 +33,7 @@ export default function Report() {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-xs font-mono uppercase tracking-[0.2em] text-glow mb-2">
-            Match Report {data.ai_mode === "openai" ? "· AI-Enhanced" : "· Local Mode"}
+            Match Report {data.ai_mode === "gemini" ? "· AI-Enhanced" : "· Local Mode"}
           </p>
           <h1 className="font-display text-2xl font-bold">
             {data.job_title || "Job Description"}

@@ -16,33 +16,29 @@ def get_ai_mode() -> str:
     return settings.AI_MODE
 
 
-def _call_openai_json(system_prompt: str, user_prompt: str) -> dict | None:
-    """Calls OpenAI chat completion expecting a JSON object response."""
-    if not settings.OPENAI_API_KEY:
+def _call_gemini_json(system_prompt: str, user_prompt: str) -> dict | None:
+    """Calls Gemini expecting a JSON object response."""
+    if not settings.GEMINI_API_KEY:
         return None
     try:
-        from openai import OpenAI
+        import google.generativeai as genai
 
-        client = OpenAI(api_key=settings.OPENAI_API_KEY)
-        completion = client.chat.completions.create(
-            model=settings.OPENAI_MODEL,
-            messages=[
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            response_format={"type": "json_object"},
-            temperature=0.4,
+        genai.configure(api_key=settings.GEMINI_API_KEY)
+        model = genai.GenerativeModel(
+            model_name=settings.GEMINI_MODEL,
+            system_instruction=system_prompt,
+            generation_config={"response_mime_type": "application/json"},
         )
-        content = completion.choices[0].message.content
-        return json.loads(content)
+        response = model.generate_content(user_prompt)
+        return json.loads(response.text)
     except Exception as e:
-        print(f"[ai_provider] OpenAI call failed, falling back to local mode: {e}")
+        print(f"[ai_provider] Gemini call failed, falling back to local mode: {e}")
         return None
 
 
 def generate_overall_explanation(resume_text: str, jd_text: str, score_data: dict) -> str:
-    if settings.AI_MODE == "openai":
-        result = _call_openai_json(
+    if settings.AI_MODE == "gemini":
+        result = _call_gemini_json(
             system_prompt=(
                 "You are a career coach explaining a resume-to-job match score. "
                 "Be honest, specific, and concise (3-5 sentences). "
@@ -72,8 +68,8 @@ def generate_overall_explanation(resume_text: str, jd_text: str, score_data: dic
 
 
 def rewrite_bullets(resume_text: str, jd_text: str, skills_missing: list[str]) -> list[dict]:
-    if settings.AI_MODE == "openai":
-        result = _call_openai_json(
+    if settings.AI_MODE == "gemini":
+        result = _call_gemini_json(
             system_prompt=(
                 "You are a resume coach. Find 3 to 6 weak/generic bullet points in the "
                 "resume and rewrite them to be stronger, with measurable impact and "
@@ -124,8 +120,8 @@ def rewrite_bullets(resume_text: str, jd_text: str, skills_missing: list[str]) -
 def suggest_projects(skills_missing: list[dict], jd_text: str) -> list[dict]:
     missing_names = [s["skill"] for s in skills_missing][:8]
 
-    if settings.AI_MODE == "openai":
-        result = _call_openai_json(
+    if settings.AI_MODE == "gemini":
+        result =_call_gemini_json(
             system_prompt=(
                 "Suggest 3 to 5 portfolio projects a candidate could build to fill "
                 "the given skill gaps for this target job. For each, include title, "
